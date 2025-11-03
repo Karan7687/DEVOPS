@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  jenkins-master:
+    image: jenkins/jenkins:lts
+    container_name: jenkins-master
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks:
+      - jenkins-network
+
+  agent1:
+    image: jenkins/inbound-agent
+    container_name: jenkins-agent-1
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080/
+      - JENKINS_AGENT_NAME=agent1
+      - JENKINS_SECRET=a003e66d74a529f1ff14e5486cdf9898a19a4b4e4ecde994415935e59ccbade2
+    depends_on:
+      - jenkins-master
+    networks:
+      - jenkins-network
+
+  agent2:
+    image: jenkins/inbound-agent
+    container_name: jenkins-agent-2
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080/
+      - JENKINS_AGENT_NAME=agent2
+      - JENKINS_SECRET= # <-- You will paste agent2 secret here later
+    depends_on:
+      - jenkins-master
+    networks:
+      - jenkins-network
+
+volumes:
+  jenkins_home:
+
+networks:
+  jenkins-network:
